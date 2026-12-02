@@ -1,0 +1,17 @@
+---
+// Nest mark (client's original logo sign) + typed wordmark. Always leads to the top of the page.
+import { Image } from "astro:assets";
+import nest from "../assets/brand/nest.png";
+interface Props { variant?: "header" | "footer"; }
+const { variant = "header" } = Astro.props;
+---
+<a href="#top" class:list={["brand", `brand--${variant}`]} data-rec="W-R019">
+  <span class="brand__mark">
+    <Image src={nest} alt="" width={88} height={88} widths={[44, 88]} sizes="44px" format="webp" loading="eager" />
+  </span>
+  <span class="brand__text">
+    <span class="brand__name">Brighter EcoKids</span>
+    <span class="brand__sub">дитячий клуб-садок</span>
+  </span>
+  <span class="visually-hidden">, на початок сторінки</span>
+</a>

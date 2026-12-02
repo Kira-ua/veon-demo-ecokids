@@ -1,0 +1,274 @@
+---
+// Brighter EcoKids — homepage demo, built from design/concept.md («Від гнізда до парку»).
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import Header from "../components/Header.astro";
+import Brand from "../components/Brand.astro";
+import DayScale from "../components/DayScale.astro";
+import FutureLink from "../components/FutureLink.astro";
+import MobileBar from "../components/MobileBar.astro";
+import PhoneIcon from "../components/PhoneIcon.astro";
+import { contacts, FUTURE_NOTE } from "../data/contacts";
+
+import heroPhoto from "../assets/photos/zanyattya-nadvori.jpg";
+import cookPhoto from "../assets/photos/kukhar.jpg";
+import toddlersPhoto from "../assets/photos/malyuky.jpg";
+import shelvesPhoto from "../assets/photos/skrypka.jpg";
+import yardPhoto from "../assets/photos/dvir.jpg";
+import experimentPhoto from "../assets/photos/doslid.jpg";
+
+const title = "Садок біля Стрийського парку, Львів | Brighter EcoKids";
+const description = "Клуб-садок для дітей 2–7 років: повний день 09:00–19:00 і міні-садок 09:00–13:00. Власна кухня, еко-майданчик, окрема будівля. Львів, вул. Стрийська, 7.";
+
+const formats = [
+  {
+    id: "format-mini", name: "Міні-садок", age: "від 2 років", from: 9, to: 13, tone: "light" as const,
+    lead: "Перші півдня в садку — м'який старт для малюків.",
+    items: [
+      "Розвивальні заняття з профільними педагогами: ритміка, іноземна мова, творчість",
+      "Фруктова тарілка",
+      "Прогулянка за будь-якої погоди та ігри на еко-майданчику",
+      "Маленькі групи",
+    ],
+    photo: toddlersPhoto,
+    alt: "Малюки сидять на килимі в ігровій кімнаті поруч із вихователькою",
+    position: "50% 40%",
+  },
+  {
+    id: "format-full", name: "Садок повного дня", age: "2–7 років", from: 9, to: 19, tone: "dark" as const,
+    lead: "Увесь день у садку: заняття, домашня їжа і дві прогулянки.",
+    items: [
+      "Затишний простір і висококваліфіковані педагоги",
+      "Власна кухня: збалансоване домашнє харчування з урахуванням потреб дитини",
+      "Дві прогулянки на свіжому повітрі",
+      "Заняття впродовж дня: англійська, ритміка, малювання, творчі студії",
+    ],
+    photo: cookPhoto,
+    alt: "Хлопчик у кухарському ковпаку й фартуху усміхається з ложкою в руці",
+    position: "50% 30%",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ChildCare",
+  name: "Brighter EcoKids",
+  description: "Дитячий клуб-садок для дітей 2–7 років: садок повного дня і міні-садок від 2 років.",
+  telephone: "+380969423958",
+  email: "ecokids.lviv@gmail.com",
+  address: { "@type": "PostalAddress", streetAddress: "вул. Стрийська, 7", addressLocality: "Львів", addressCountry: "UA" },
+  areaServed: "Львів",
+  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "19:00" }],
+  sameAs: [contacts.instagramHref, contacts.facebookHref],
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <script slot="head" type="application/ld+json" data-rec="W-R023" set:html={JSON.stringify(jsonLd)} />
+  <Header slot="header" />
+
+  <!-- 1. Перший екран: бірюзова панель-гніздо -->
+  <Section id="hero" rec="W-R001,G-R003,M-R001" class="hero">
+    <div class="hero__panel">
+      <h1 class="hero__title" data-rec="W-R022">Клуб-садок для дітей 2–7&nbsp;років біля Стрийського парку</h1>
+      <p class="hero__lead">Садок повного дня або міні-садок до обіду — в окремому будинку на {contacts.street} у&nbsp;Львові.</p>
+      <DayScale
+        class="hero__scale"
+        bars={formats.map(({ id, name, age, from, to, tone }) => ({ id, name, age, from, to, tone }))}
+      />
+      <div class="hero__actions" data-rec="W-R011,W-R020">
+        <a class="btn btn--primary" href={contacts.phoneHref} data-rec="W-R002"><PhoneIcon />Подзвонити</a>
+        <a class="btn btn--secondary" href="#zapys">Як записатися</a>
+      </div>
+      <figure class="hero__photo" data-rec="W-R011,W-R013,W-R015,M-R002">
+        <Picture
+          src={heroPhoto}
+          formats={["avif", "webp"]}
+          widths={[240, 320, 480, 640]}
+          sizes="(min-width: 1024px) 320px, (min-width: 768px) 200px, 120px"
+          alt="Діти за дерев'яним столом надворі малюють і граються з кольоровими формами"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>Заняття надворі</figcaption>
+      </figure>
+    </div>
+  </Section>
+
+  <!-- 2. Формати на спільній осі годин -->
+  <Section id="formaty" rec="W-R005,W-R020" class="formaty section-a">
+    <div class="container">
+      <div class="section-head">
+        <h2>Повний день чи до обіду</h2>
+        <p class="section-head__text">Два формати на одній шкалі: міні-садок закінчується о 13:00, садок повного дня триває до 19:00.</p>
+      </div>
+      <div class="formats">
+        {formats.map((f) => (
+          <article class="format" id={f.id} aria-labelledby={`${f.id}-title`}>
+            <DayScale axisOnly class="format__axis" />
+            <div class={`format__bar bar bar--${f.tone}`} style={`--from:${(f.from - 9) / 10};--span:${(f.to - f.from) / 10}`} data-inview aria-hidden="true">
+              <span class="bar__track"><span class="bar__fill"></span></span>
+              <span class="bar__label tnum">{String(f.from).padStart(2, "0")}:00–{f.to}:00</span>
+            </div>
+            <div class="format__body">
+              <div class="format__photo" data-rec="W-R013">
+                <Picture
+                  src={f.photo}
+                  formats={["avif", "webp"]}
+                  widths={[320, 480, 640]}
+                  sizes="(min-width: 1024px) 300px, (min-width: 768px) 40vw, calc(100vw - 40px)"
+                  alt={f.alt}
+                  style={`object-position:${f.position}`}
+                />
+              </div>
+              <div class="format__text">
+                <h3 id={`${f.id}-title`}>{f.name}</h3>
+                <dl class="format__meta">
+                  <div><dt>Вік</dt><dd>{f.age}</dd></div>
+                  <div><dt>Години</dt><dd class="tnum">{String(f.from).padStart(2, "0")}:00–{f.to}:00</dd></div>
+                </dl>
+                <p class="format__lead">{f.lead}</p>
+                <ul class="format__list" role="list">
+                  {f.items.map((it) => <li>{it}</li>)}
+                </ul>
+              </div>
+              <div class="format__actions">
+                <a class="btn btn--secondary" href={contacts.phoneHref}><PhoneIcon />Подзвонити</a>
+                <FutureLink note={FUTURE_NOTE} class="future">Детальніше про формат</FutureLink>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <!-- 3. Простір: від кола до всієї ширини -->
+  <Section id="prostir" rec="W-R006" class="prostir section-b">
+    <div class="container">
+      <h2 class="prostir__title">Окремий будинок, грядки і&nbsp;парк поруч</h2>
+
+      <div class="step step--one">
+        <figure class="step__photo step__photo--circle" data-rec="W-R013">
+          <Picture
+            src={shelvesPhoto}
+            formats={["avif", "webp"]}
+            widths={[320, 480, 640]}
+            sizes="(min-width: 1024px) 400px, (min-width: 768px) 320px, 72vw"
+            alt="Хлопчик у кімнаті з дерев'яними полицями розглядає скрипку"
+            style="object-position: 40% 50%"
+          />
+        </figure>
+        <div class="step__text">
+          <h3>Окрема будівля</h3>
+          <p>Садок займає окремий будинок. Ремонт зроблено з екологічних матеріалів, а меблі — з натуральної деревини.</p>
+        </div>
+      </div>
+
+      <div class="step step--two">
+        <figure class="step__photo step__photo--wide" data-open data-rec="W-R013">
+          <Picture
+            src={yardPhoto}
+            formats={["avif", "webp"]}
+            widths={[480, 640, 800]}
+            sizes="(min-width: 1024px) 820px, calc(100vw - 40px)"
+            alt="Двір садка: газон, дитяча гірка й ігровий будиночок серед дерев"
+            style="object-position: 50% 60%"
+          />
+        </figure>
+        <div class="step__text">
+          <h3>Еко-майданчик з грядками</h3>
+          <p>На власному майданчику — грядочки з квітами й городиною та місце для ігор надворі.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="park" data-open>
+      <div class="container park__inner">
+        <p class="park__figure tnum" aria-hidden="true">52&nbsp;га</p>
+        <div class="park__text">
+          <h3>Стрийський парк поруч</h3>
+          <p>Зовсім поряд із садочком — Стрийський парк загальною площею 52&nbsp;га.</p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 4. Підхід -->
+  <Section id="pidkhid" rec="W-R024" class="pidkhid section-a">
+    <div class="container pidkhid__grid">
+      <h2 class="pidkhid__title">Досліди, грядки й екологія спілкування</h2>
+      <p class="pidkhid__statement">Ми створили простір, де дитина росте щасливою, допитливою і самостійною.</p>
+      <ul class="pidkhid__list" role="list">
+        <li><strong>Гра, творчість, спілкування, дослідження</strong> — так діти пізнають світ щодня.</li>
+        <li><strong>Любов до природи</strong> — у прогулянках і турботі про грядки на майданчику.</li>
+        <li><strong>Екологія спілкування</strong> — уважне й доброзичливе середовище для дітей і дорослих.</li>
+        <li><strong>Разом із батьками</strong> — допомагаємо краще пізнати свою дитину.</li>
+      </ul>
+      <FutureLink note={FUTURE_NOTE} class="future pidkhid__team">Познайомитися з командою</FutureLink>
+      <figure class="pidkhid__photo" data-rec="W-R013">
+        <Picture
+          src={experimentPhoto}
+          formats={["avif", "webp"]}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 1024px) 420px, (min-width: 768px) 40vw, calc(100vw - 40px)"
+          alt="Дівчинка капає фарбу в тарілку з молоком, поруч уважно дивляться інші діти"
+          style="object-position: 50% 55%"
+        />
+      </figure>
+    </div>
+  </Section>
+
+  <!-- 5. Як записатися -->
+  <Section id="zapys" rec="W-R003,S-R014" class="zapys">
+    <div class="zapys__panel">
+      <div class="zapys__head">
+        <h2>Як записатися</h2>
+        <p>Зателефонуйте нам у робочий час — розповімо про формати, вільні місця й вартість.</p>
+      </div>
+      <div class="zapys__call">
+        <a class="zapys__phone tnum" href={contacts.phoneHref} data-rec="W-R002">{contacts.phoneDisplay}</a>
+        <p class="zapys__hours">Відповідаємо <span class="tnum">{contacts.hours}</span></p>
+      </div>
+      <ul class="zapys__channels" role="list" data-rec="W-R019">
+        <li><span class="zapys__label">E-mail</span><a href={contacts.emailHref}>{contacts.email}</a></li>
+        <li><span class="zapys__label">Instagram</span><a href={contacts.instagramHref} rel="noopener">{contacts.instagramHandle}</a></li>
+        <li><span class="zapys__label">Facebook</span><a href={contacts.facebookHref} rel="noopener">{contacts.facebookHandle}</a></li>
+      </ul>
+      <div class="zapys__foot">
+        <p class="zapys__note">Вартість і вільні місця — за телефоном.</p>
+        <div class="zapys__future">
+          <FutureLink note="Онлайн-заявка з'явиться в повній версії сайту" class="future">Онлайн-заявка</FutureLink>
+          <FutureLink note={FUTURE_NOTE} class="future">Умови відвідування</FutureLink>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 6. Адреса на всю ширину -->
+  <Section id="kontakty" rec="W-R010" class="kontakty">
+    <div class="container kontakty__inner">
+      <h2 class="kontakty__address">Вул.&nbsp;Стрийська,&nbsp;7</h2>
+      <p class="kontakty__city">Львів. Поруч — Стрийський парк.</p>
+      <a class="btn btn--inverse" href={contacts.mapsHref} rel="noopener" data-rec="W-R010,W-R014">Відкрити в Google Maps</a>
+    </div>
+  </Section>
+
+  <footer slot="footer" class="site-footer">
+    <div class="container site-footer__inner">
+      <Brand variant="footer" />
+      <ul class="site-footer__list" role="list" data-rec="W-R019">
+        <li><a href={contacts.phoneHref}>{contacts.phoneDisplay}</a></li>
+        <li><a href={contacts.emailHref}>{contacts.email}</a></li>
+        <li><span>{contacts.city}, {contacts.street}</span></li>
+        <li><a href={contacts.instagramHref} rel="noopener">Instagram</a></li>
+        <li><a href={contacts.facebookHref} rel="noopener">Facebook</a></li>
+      </ul>
+      <div class="site-footer__end">
+        <FutureLink note={FUTURE_NOTE} class="future future--inverse">Політика конфіденційності</FutureLink>
+        <p class="site-footer__copy">© Brighter EcoKids</p>
+      </div>
+    </div>
+  </footer>
+  <MobileBar slot="footer" />
+</Base>

@@ -1,0 +1,62 @@
+---
+import Brand from "./Brand.astro";
+import PhoneIcon from "./PhoneIcon.astro";
+import { contacts, nav } from "../data/contacts";
+---
+<header class="site-header" data-rec="W-R002,W-R010">
+  <div class="site-header__inner">
+    <Brand />
+    <nav class="site-nav" aria-label="Розділи сторінки">
+      <ul role="list">
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <a class="header-phone" href={contacts.phoneHref}>{contacts.phoneDisplay}</a>
+      <a class="btn btn--primary header-call" href={contacts.phoneHref}>Подзвонити</a>
+      <a class="icon-btn header-call-icon" href={contacts.phoneHref} aria-label={`Подзвонити ${contacts.phoneDisplay}`} data-rec="W-R011,W-R019"><PhoneIcon /></a>
+      <button class="icon-btn menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Меню</button>
+    </div>
+  </div>
+  <dialog id="menu" class="menu" aria-label="Меню">
+    <div class="menu__top">
+      <Brand />
+      <button class="icon-btn menu__close" type="button" data-menu-close>Закрити</button>
+    </div>
+    <nav class="menu__nav" aria-label="Розділи сторінки в меню">
+      <ul role="list">
+        {nav.map((item) => <li><a href={item.href} data-menu-link>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <ul class="menu__contacts" role="list">
+      <li><a href={contacts.phoneHref}>{contacts.phoneDisplay}</a></li>
+      <li><a href={contacts.emailHref}>{contacts.email}</a></li>
+      <li><a href={contacts.instagramHref} rel="noopener">Instagram</a></li>
+      <li><a href={contacts.facebookHref} rel="noopener">Facebook</a></li>
+    </ul>
+  </dialog>
+</header>
+
+<script>
+  // Full-screen menu on phones: native <dialog> gives Esc, focus containment and an inert page.
+  const dialog = document.querySelector<HTMLDialogElement>("#menu");
+  const openBtn = document.querySelector<HTMLButtonElement>(".menu-btn");
+  if (dialog && openBtn) {
+    const setOpen = (open: boolean) => openBtn.setAttribute("aria-expanded", String(open));
+    openBtn.addEventListener("click", () => { dialog.showModal(); setOpen(true); });
+    dialog.addEventListener("close", () => { setOpen(false); openBtn.focus(); });
+    dialog.querySelector("[data-menu-close]")?.addEventListener("click", () => dialog.close());
+    dialog.querySelectorAll<HTMLAnchorElement>("[data-menu-link]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const id = a.getAttribute("href");
+        e.preventDefault();
+        dialog.close();
+        if (id) {
+          document.querySelector(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          history.replaceState(null, "", id);
+        }
+      });
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches && dialog.open) dialog.close(); });
+  }
+</script>

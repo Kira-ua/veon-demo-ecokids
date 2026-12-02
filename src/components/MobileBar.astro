@@ -1,0 +1,20 @@
+---
+import PhoneIcon from "./PhoneIcon.astro";
+import { contacts } from "../data/contacts";
+---
+<div class="mobile-bar" data-mobile-bar data-rec="W-R002">
+  <a class="btn btn--primary" href={contacts.phoneHref}><PhoneIcon />Подзвонити</a>
+  <a class="btn btn--secondary" href="#zapys">Як записатися</a>
+</div>
+<script>
+  // The bar joins the page once the first screen (which has its own buttons) scrolls away.
+  const bar = document.querySelector<HTMLElement>("[data-mobile-bar]");
+  const hero = document.querySelector("#hero");
+  if (bar && hero && "IntersectionObserver" in window) {
+    bar.classList.add("is-waiting");
+    new IntersectionObserver(([entry]) => {
+      bar.classList.toggle("is-shown", !entry.isIntersecting);
+      document.documentElement.classList.toggle("bar-shown", !entry.isIntersecting);
+    }, { threshold: 0, rootMargin: "-40% 0px 0px 0px" }).observe(hero);
+  }
+</script>

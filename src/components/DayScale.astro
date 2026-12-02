@@ -1,0 +1,28 @@
+---
+// Signature: the two formats as two bars on one 09→19 hour axis (real hours only).
+interface Bar { id: string; name: string; age: string; from: number; to: number; tone: "light" | "dark"; }
+interface Props { bars?: Bar[]; axisOnly?: boolean; class?: string; }
+const { bars = [], axisOnly = false, class: cls } = Astro.props;
+const hours = Array.from({ length: 11 }, (_, i) => 9 + i);
+const key = new Set([9, 13, 19]);
+const pad = (h: number) => String(h).padStart(2, "0");
+---
+<div class:list={["scale", cls]}>
+  <div class="scale__axis" aria-hidden="true">
+    {hours.map((h, i) => (
+      <span class:list={["scale__tick", key.has(h) && "is-key"]} style={`--i:${i}`} data-h={pad(h)}></span>
+    ))}
+  </div>
+  {!axisOnly && (
+    <ul class="scale__bars" role="list">
+      {bars.map((b, i) => (
+        <li>
+          <a class:list={["bar", `bar--${b.tone}`]} href={`#${b.id}`} style={`--from:${(b.from - 9) / 10};--span:${(b.to - b.from) / 10};--n:${i}`}>
+            <span class="bar__track"><span class="bar__fill"></span></span>
+            <span class="bar__label"><strong>{b.name}</strong>, {b.age}, <span class="tnum">{pad(b.from)}:00–{pad(b.to)}:00</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
